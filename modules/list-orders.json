@@ -1,0 +1,62 @@
+{
+  "name": "list-orders",
+  "label": "List Sale Orders",
+  "description": "Lists sale orders in DockVanta with optional warehouse, customer, status, and pagination filters.",
+  "type": "search",
+  "connection": "dockvanta-api-key",
+  "parameters": [
+    { "name": "warehouseId", "type": "text", "label": "Warehouse ID", "required": false },
+    { "name": "customerId", "type": "text", "label": "Customer ID", "required": false },
+    { "name": "status", "type": "text", "label": "Status", "required": false },
+    { "name": "limit", "type": "uinteger", "label": "Limit (1-200)", "default": 50, "required": false },
+    { "name": "page", "type": "uinteger", "label": "Page", "default": 1, "required": false }
+  ],
+  "communication": {
+    "url": "/api/v1/orders",
+    "method": "GET",
+    "qs": {
+      "warehouseId": "{{parameters.warehouseId}}",
+      "customerId": "{{parameters.customerId}}",
+      "status": "{{parameters.status}}",
+      "limit": "{{ifempty(parameters.limit, 50)}}",
+      "page": "{{pagination.page}}"
+    },
+    "pagination": {
+      "qs": {
+        "page": "{{pagination.page}}"
+      },
+      "condition": "{{length(body) >= ifempty(parameters.limit, 50)}}"
+    },
+    "response": {
+      "iterate": "{{body}}",
+      "output": "{{item}}",
+      "limit": "{{parameters.limit}}"
+    }
+  },
+  "expect": [
+    { "name": "warehouseId", "type": "text", "label": "Warehouse ID" },
+    { "name": "customerId", "type": "text", "label": "Customer ID" },
+    { "name": "status", "type": "text", "label": "Status" },
+    { "name": "limit", "type": "uinteger", "label": "Limit" }
+  ],
+  "interface": [
+    { "name": "id", "type": "text", "label": "Sale Order ID" },
+    { "name": "orderNumber", "type": "text", "label": "Order Number" },
+    { "name": "status", "type": "text", "label": "Status" },
+    { "name": "customerId", "type": "text", "label": "Customer ID" },
+    { "name": "warehouseId", "type": "text", "label": "Warehouse ID" },
+    { "name": "lineCount", "type": "number", "label": "Line Count" },
+    { "name": "totalOrderedQuantity", "type": "number", "label": "Total Ordered Quantity" },
+    { "name": "createdAt", "type": "date", "label": "Created At" }
+  ],
+  "samples": {
+    "id": "33333333-3333-3333-3333-333333333333",
+    "orderNumber": "SO-10042",
+    "status": "released",
+    "customerId": "11111111-1111-1111-1111-111111111111",
+    "warehouseId": "22222222-2222-2222-2222-222222222222",
+    "lineCount": 2,
+    "totalOrderedQuantity": 4,
+    "createdAt": "2026-12-08T12:00:00Z"
+  }
+}

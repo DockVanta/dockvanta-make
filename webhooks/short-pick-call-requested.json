@@ -1,0 +1,59 @@
+{
+  "name": "short-pick-call-requested",
+  "label": "Watch Short-Pick Call Requested",
+  "description": "Triggers immediately when a picker requests an automated customer follow-up call on a short pick (short_pick.call_requested).",
+  "type": "web",
+  "parameters": [
+    {
+      "name": "toleranceSeconds",
+      "type": "uinteger",
+      "label": "Replay Window (Seconds)",
+      "default": 300,
+      "required": false
+    }
+  ],
+  "attach": {
+    "url": "/api/v1/webhooks",
+    "method": "POST",
+    "body": {
+      "name": "Make: short_pick.call_requested",
+      "eventTypes": ["short_pick.call_requested"],
+      "targetUrl": "{{webhook.url}}",
+      "description": "Make.com instant webhook for short_pick.call_requested",
+      "status": "active"
+    },
+    "response": {
+      "data": {
+        "id": "{{body.id}}",
+        "signingSecret": "{{body.signingSecret}}"
+      }
+    }
+  },
+  "detach": {
+    "url": "/api/v1/webhooks/{{webhook.id}}",
+    "method": "DELETE"
+  },
+  "communication": {
+    "valid": "{{verifyWebhookSignature(headers, rawBody, webhook.signingSecret, ifempty(parameters.toleranceSeconds, 300)).valid}}",
+    "output": "{{unwrapWebhookEnvelope(body)}}",
+    "respond": {
+      "status": "{{if(verifyWebhookSignature(headers, rawBody, webhook.signingSecret, ifempty(parameters.toleranceSeconds, 300)).valid, 200, 401)}}"
+    }
+  },
+  "interface": [
+    { "name": "event_id", "type": "text", "label": "Event ID" },
+    { "name": "eventType", "type": "text", "label": "Event Type" },
+    { "name": "tenant", "type": "text", "label": "Tenant" },
+    { "name": "order_ref", "type": "text", "label": "Order Reference" },
+    { "name": "callback_url", "type": "url", "label": "Callback URL" },
+    { "name": "deadline", "type": "date", "label": "Deadline" }
+  ],
+  "samples": {
+    "event_id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+    "eventType": "short_pick.call_requested",
+    "tenant": "acme-cold-storage",
+    "order_ref": "SO-10042",
+    "callback_url": "https://api.dockvanta.com/api/v1/short-picks/bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb/decision",
+    "deadline": "2026-12-08T19:00:00+00:00"
+  }
+}

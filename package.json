@@ -1,0 +1,34 @@
+{
+  "name": "dockvanta-make",
+  "version": "1.0.0",
+  "description": "Official DockVanta Make.com Custom App specification for warehouse orders, inventory availability, products, shipments, and signed webhooks.",
+  "main": "iml/dockvanta.js",
+  "license": "MIT",
+  "author": "DockVanta <support@dockvanta.com>",
+  "homepage": "https://dockvanta.com/integrations/make/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dockvanta/dockvanta-make.git"
+  },
+  "bugs": {
+    "url": "https://github.com/dockvanta/dockvanta-make/issues",
+    "email": "support@dockvanta.com"
+  },
+  "keywords": [
+    "make",
+    "integromat",
+    "custom-app",
+    "dockvanta",
+    "wms",
+    "warehouse-management",
+    "fulfillment",
+    "webhooks"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "validate": "node test/validate-spec.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

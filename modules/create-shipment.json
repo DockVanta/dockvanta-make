@@ -1,0 +1,57 @@
+{
+  "name": "create-shipment",
+  "label": "Create Shipment Preparation",
+  "description": "Creates a shipment preparation for one or more packed outbound packages on a DockVanta sale order.",
+  "type": "action",
+  "connection": "dockvanta-api-key",
+  "parameters": [],
+  "expect": [
+    { "name": "saleOrderId", "type": "text", "label": "Sale Order ID", "required": true },
+    {
+      "name": "packageIds",
+      "type": "array",
+      "label": "Package IDs",
+      "required": true,
+      "spec": { "type": "text", "label": "Package UUID" }
+    },
+    { "name": "requestedShipDate", "type": "date", "label": "Requested Ship Date", "required": false },
+    { "name": "externalReference", "type": "text", "label": "External Reference", "required": false },
+    { "name": "notes", "type": "text", "label": "Notes", "required": false }
+  ],
+  "communication": {
+    "url": "/api/v1/shipments",
+    "method": "POST",
+    "body": {
+      "saleOrderId": "{{parameters.saleOrderId}}",
+      "packageIds": "{{parameters.packageIds}}",
+      "requestedShipDate": "{{parameters.requestedShipDate}}",
+      "externalReference": "{{parameters.externalReference}}",
+      "notes": "{{parameters.notes}}"
+    },
+    "response": {
+      "output": "{{body}}"
+    }
+  },
+  "interface": [
+    { "name": "id", "type": "text", "label": "Shipment Preparation ID" },
+    { "name": "preparationNumber", "type": "text", "label": "Preparation Number" },
+    { "name": "saleOrderId", "type": "text", "label": "Sale Order ID" },
+    { "name": "warehouseId", "type": "text", "label": "Warehouse ID" },
+    { "name": "customerId", "type": "text", "label": "Customer ID" },
+    { "name": "status", "type": "text", "label": "Status" },
+    { "name": "readinessStatus", "type": "text", "label": "Readiness Status" },
+    { "name": "isCarrierReady", "type": "boolean", "label": "Carrier Ready" },
+    { "name": "createdAt", "type": "date", "label": "Created At" }
+  ],
+  "samples": {
+    "id": "77777777-7777-7777-7777-777777777777",
+    "preparationNumber": "SHP-2026-0001",
+    "saleOrderId": "33333333-3333-3333-3333-333333333333",
+    "warehouseId": "22222222-2222-2222-2222-222222222222",
+    "customerId": "11111111-1111-1111-1111-111111111111",
+    "status": "prepared",
+    "readinessStatus": "ready",
+    "isCarrierReady": true,
+    "createdAt": "2026-12-08T14:00:00Z"
+  }
+}

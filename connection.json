@@ -1,0 +1,49 @@
+{
+  "name": "dockvanta-api-key",
+  "label": "DockVanta API Key",
+  "type": "apiKey",
+  "parameters": [
+    {
+      "name": "apiKey",
+      "type": "password",
+      "label": "API Key",
+      "help": "Enter your DockVanta Public API v1 key (prefixed with `dvk_`).",
+      "required": true
+    },
+    {
+      "name": "baseUrl",
+      "type": "url",
+      "label": "API Base URL",
+      "help": "DockVanta API origin URL (defaults to https://api.dockvanta.com).",
+      "default": "https://api.dockvanta.com",
+      "required": false
+    }
+  ],
+  "communication": {
+    "url": "{{normalizeBaseUrl(parameters.baseUrl)}}/api/v1/me",
+    "method": "GET",
+    "headers": {
+      "X-Dockvanta-Api-Key": "{{parameters.apiKey}}",
+      "Accept": "application/json"
+    },
+    "response": {
+      "valid": "{{statusCode === 200 && body.tenantId}}",
+      "data": {
+        "tenantId": "{{body.tenantId}}",
+        "tenantSlug": "{{body.tenantSlug}}",
+        "tenantName": "{{body.tenantName}}",
+        "scopes": "{{body.scopes}}",
+        "warehouses": "{{body.warehouses}}"
+      },
+      "error": {
+        "message": "[{{statusCode}}] {{ifempty(body.detail, 'Unable to verify DockVanta API key')}}"
+      }
+    },
+    "log": {
+      "sanitize": [
+        "request.headers.X-Dockvanta-Api-Key"
+      ]
+    }
+  },
+  "labelTemplate": "{{data.tenantName}}"
+}

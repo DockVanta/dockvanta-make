@@ -1,0 +1,98 @@
+{
+  "name": "create-order",
+  "label": "Create Sale Order",
+  "description": "Creates a new sale order in DockVanta.",
+  "type": "action",
+  "connection": "dockvanta-api-key",
+  "parameters": [],
+  "expect": [
+    { "name": "customerId", "type": "text", "label": "Customer ID", "required": true },
+    { "name": "warehouseId", "type": "text", "label": "Warehouse ID", "required": true },
+    { "name": "orderNumber", "type": "text", "label": "Order Number", "required": true },
+    { "name": "requiredShipDate", "type": "date", "label": "Required Ship Date", "required": false },
+    { "name": "reference", "type": "text", "label": "External Reference", "required": false },
+    {
+      "name": "fulfillmentMethod",
+      "type": "select",
+      "label": "Fulfillment Method",
+      "required": false,
+      "options": [
+        { "label": "Parcel", "value": "parcel" },
+        { "label": "Customer Pickup", "value": "customer_pickup" },
+        { "label": "LTL Freight", "value": "ltl" },
+        { "label": "Own Truck", "value": "own_truck" }
+      ]
+    },
+    { "name": "recipientName", "type": "text", "label": "Recipient Name", "required": false },
+    { "name": "recipientCompany", "type": "text", "label": "Recipient Company", "required": false },
+    { "name": "recipientEmail", "type": "email", "label": "Recipient Email", "required": false },
+    { "name": "recipientPhone", "type": "text", "label": "Recipient Phone", "required": false },
+    { "name": "shipToAddressLine1", "type": "text", "label": "Ship-To Address Line 1", "required": false },
+    { "name": "shipToAddressLine2", "type": "text", "label": "Ship-To Address Line 2", "required": false },
+    { "name": "shipToCity", "type": "text", "label": "Ship-To City", "required": false },
+    { "name": "shipToStateOrProvince", "type": "text", "label": "Ship-To State / Province", "required": false },
+    { "name": "shipToPostalCode", "type": "text", "label": "Ship-To Postal Code", "required": false },
+    { "name": "shipToCountryCode", "type": "text", "label": "Ship-To Country Code", "required": false },
+    { "name": "customerPoNumber", "type": "text", "label": "Customer PO Number", "required": false },
+    { "name": "isRush", "type": "boolean", "label": "Rush Order", "required": false },
+    { "name": "notes", "type": "text", "label": "Notes", "required": false },
+    {
+      "name": "lines",
+      "type": "array",
+      "label": "Order Lines",
+      "required": false,
+      "spec": [
+        { "name": "productId", "type": "text", "label": "Product ID", "required": true },
+        { "name": "productUomId", "type": "text", "label": "Product UOM ID", "required": true },
+        { "name": "orderedQuantity", "type": "number", "label": "Ordered Quantity", "required": true },
+        { "name": "unitPrice", "type": "number", "label": "Unit Price", "required": false },
+        { "name": "notes", "type": "text", "label": "Line Notes", "required": false }
+      ]
+    }
+  ],
+  "communication": {
+    "url": "/api/v1/orders",
+    "method": "POST",
+    "body": {
+      "customerId": "{{parameters.customerId}}",
+      "warehouseId": "{{parameters.warehouseId}}",
+      "orderNumber": "{{parameters.orderNumber}}",
+      "requiredShipDate": "{{parameters.requiredShipDate}}",
+      "reference": "{{parameters.reference}}",
+      "fulfillmentMethod": "{{parameters.fulfillmentMethod}}",
+      "recipientName": "{{parameters.recipientName}}",
+      "recipientCompany": "{{parameters.recipientCompany}}",
+      "recipientEmail": "{{parameters.recipientEmail}}",
+      "recipientPhone": "{{parameters.recipientPhone}}",
+      "shipToAddressLine1": "{{parameters.shipToAddressLine1}}",
+      "shipToAddressLine2": "{{parameters.shipToAddressLine2}}",
+      "shipToCity": "{{parameters.shipToCity}}",
+      "shipToStateOrProvince": "{{parameters.shipToStateOrProvince}}",
+      "shipToPostalCode": "{{parameters.shipToPostalCode}}",
+      "shipToCountryCode": "{{parameters.shipToCountryCode}}",
+      "customerPoNumber": "{{parameters.customerPoNumber}}",
+      "isRush": "{{parameters.isRush}}",
+      "notes": "{{parameters.notes}}",
+      "lines": "{{parameters.lines}}"
+    },
+    "response": {
+      "output": "{{body}}"
+    }
+  },
+  "interface": [
+    { "name": "id", "type": "text", "label": "Sale Order ID" },
+    { "name": "orderNumber", "type": "text", "label": "Order Number" },
+    { "name": "status", "type": "text", "label": "Status" },
+    { "name": "customerId", "type": "text", "label": "Customer ID" },
+    { "name": "warehouseId", "type": "text", "label": "Warehouse ID" },
+    { "name": "createdAt", "type": "date", "label": "Created At" }
+  ],
+  "samples": {
+    "id": "33333333-3333-3333-3333-333333333333",
+    "orderNumber": "SO-10042",
+    "status": "released",
+    "customerId": "11111111-1111-1111-1111-111111111111",
+    "warehouseId": "22222222-2222-2222-2222-222222222222",
+    "createdAt": "2026-12-08T12:00:00Z"
+  }
+}

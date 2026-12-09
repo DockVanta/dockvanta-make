@@ -1,0 +1,83 @@
+{
+  "name": "dockvanta-events",
+  "label": "Watch DockVanta Events",
+  "description": "Instant webhook trigger that subscribes to one or more DockVanta warehouse event types with HMAC-SHA256 signature verification.",
+  "type": "web",
+  "parameters": [
+    {
+      "name": "eventTypes",
+      "type": "select",
+      "multiple": true,
+      "label": "Event Types",
+      "required": true,
+      "default": [
+        "order.received"
+      ],
+      "options": [
+        { "label": "Order Received", "value": "order.received" },
+        { "label": "Order Dispatched", "value": "order.dispatched" },
+        { "label": "Shipment Created", "value": "shipment.created" },
+        { "label": "Inventory Adjusted", "value": "inventory.adjusted" },
+        { "label": "Short-Pick Call Requested", "value": "short_pick.call_requested" },
+        { "label": "Return Completed", "value": "return.completed" }
+      ]
+    },
+    {
+      "name": "toleranceSeconds",
+      "type": "uinteger",
+      "label": "Replay Window (Seconds)",
+      "default": 300,
+      "required": false
+    }
+  ],
+  "attach": {
+    "url": "/api/v1/webhooks",
+    "method": "POST",
+    "body": {
+      "name": "Make: DockVanta Events",
+      "eventTypes": "{{parameters.eventTypes}}",
+      "targetUrl": "{{webhook.url}}",
+      "description": "Make.com instant webhook for DockVanta events",
+      "status": "active"
+    },
+    "response": {
+      "data": {
+        "id": "{{body.id}}",
+        "signingSecret": "{{body.signingSecret}}",
+        "eventTypes": "{{body.eventTypes}}"
+      }
+    }
+  },
+  "detach": {
+    "url": "/api/v1/webhooks/{{webhook.id}}",
+    "method": "DELETE"
+  },
+  "communication": {
+    "valid": "{{verifyWebhookSignature(headers, rawBody, webhook.signingSecret, ifempty(parameters.toleranceSeconds, 300)).valid}}",
+    "output": "{{unwrapWebhookEnvelope(body)}}",
+    "respond": {
+      "status": "{{if(verifyWebhookSignature(headers, rawBody, webhook.signingSecret, ifempty(parameters.toleranceSeconds, 300)).valid, 200, 401)}}",
+      "body": {
+        "ok": "{{verifyWebhookSignature(headers, rawBody, webhook.signingSecret, ifempty(parameters.toleranceSeconds, 300)).valid}}"
+      }
+    }
+  },
+  "interface": [
+    { "name": "id", "type": "text", "label": "Event ID" },
+    { "name": "eventType", "type": "text", "label": "Event Type" },
+    { "name": "createdAt", "type": "date", "label": "Created At" },
+    { "name": "tenantId", "type": "text", "label": "Tenant ID" },
+    { "name": "saleOrderId", "type": "text", "label": "Sale Order ID" },
+    { "name": "orderNumber", "type": "text", "label": "Order Number" },
+    { "name": "warehouseId", "type": "text", "label": "Warehouse ID" }
+  ],
+  "samples": {
+    "id": "b6d9f2b1-4b88-4f6a-a7a1-2e4d8b3e1111",
+    "eventType": "order.received",
+    "createdAt": "2026-12-08T12:00:00Z",
+    "tenantId": "d802e030-a205-41c1-88d9-23626ce970d9",
+    "saleOrderId": "33333333-3333-3333-3333-333333333333",
+    "orderNumber": "SO-10042",
+    "warehouseId": "22222222-2222-2222-2222-222222222222"
+  }
+}

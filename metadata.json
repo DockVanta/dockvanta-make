@@ -1,0 +1,22 @@
+{
+  "name": "dockvanta",
+  "label": "DockVanta",
+  "version": 1,
+  "theme": "#0F172A",
+  "language": "en",
+  "countries": [
+    "US",
+    "CA",
+    "GB",
+    "AU"
+  ],
+  "audience": "countries",
+  "description": "Connect DockVanta Warehouse Management to automate order intake, inventory availability checks, shipment preparations, and real-time signed warehouse webhooks.",
+  "publisher": {
+    "name": "DockVanta",
+    "email": "support@dockvanta.com",
+    "website": "https://dockvanta.com/"
+  },
+  "documentation": "https://dockvanta.com/integrations/make/",
+  "apiBaseUrl": "https://api.dockvanta.com"
+}

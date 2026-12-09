@@ -1,0 +1,26 @@
+{
+  "baseUrl": "{{normalizeBaseUrl(connection.baseUrl)}}",
+  "headers": {
+    "X-Dockvanta-Api-Key": "{{connection.apiKey}}",
+    "Accept": "application/json",
+    "Content-Type": "application/json"
+  },
+  "response": {
+    "limit": {
+      "condition": "{{statusCode === 429}}",
+      "delay": "{{parseRetryAfterSeconds(headers['retry-after'], 5)}}",
+      "type": "RateLimitError",
+      "message": "DockVanta API rate limit reached (HTTP 429). Respecting Retry-After header."
+    },
+    "error": {
+      "message": "[{{statusCode}}] {{ifempty(body.detail, ifempty(body.message, ifempty(body.title, 'DockVanta API request failed')))}}",
+      "type": "{{if(statusCode === 401, 'InvalidAccessTokenError', if(statusCode === 429, 'RateLimitError', 'RuntimeError'))}}"
+    }
+  },
+  "log": {
+    "sanitize": [
+      "request.headers.X-Dockvanta-Api-Key",
+      "response.body.signingSecret"
+    ]
+  }
+}

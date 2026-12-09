@@ -1,0 +1,63 @@
+{
+  "name": "inventory-adjusted",
+  "label": "Watch Inventory Adjusted",
+  "description": "Triggers immediately when warehouse stock levels are adjusted or received (inventory.adjusted).",
+  "type": "web",
+  "parameters": [
+    {
+      "name": "toleranceSeconds",
+      "type": "uinteger",
+      "label": "Replay Window (Seconds)",
+      "default": 300,
+      "required": false
+    }
+  ],
+  "attach": {
+    "url": "/api/v1/webhooks",
+    "method": "POST",
+    "body": {
+      "name": "Make: inventory.adjusted",
+      "eventTypes": ["inventory.adjusted"],
+      "targetUrl": "{{webhook.url}}",
+      "description": "Make.com instant webhook for inventory.adjusted",
+      "status": "active"
+    },
+    "response": {
+      "data": {
+        "id": "{{body.id}}",
+        "signingSecret": "{{body.signingSecret}}"
+      }
+    }
+  },
+  "detach": {
+    "url": "/api/v1/webhooks/{{webhook.id}}",
+    "method": "DELETE"
+  },
+  "communication": {
+    "valid": "{{verifyWebhookSignature(headers, rawBody, webhook.signingSecret, ifempty(parameters.toleranceSeconds, 300)).valid}}",
+    "output": "{{unwrapWebhookEnvelope(body)}}",
+    "respond": {
+      "status": "{{if(verifyWebhookSignature(headers, rawBody, webhook.signingSecret, ifempty(parameters.toleranceSeconds, 300)).valid, 200, 401)}}"
+    }
+  },
+  "interface": [
+    { "name": "id", "type": "text", "label": "Event ID" },
+    { "name": "eventType", "type": "text", "label": "Event Type" },
+    { "name": "receivalId", "type": "text", "label": "Receival ID" },
+    { "name": "receivalNumber", "type": "text", "label": "Receival Number" },
+    { "name": "orderNumber", "type": "text", "label": "PO Number" },
+    { "name": "warehouseId", "type": "text", "label": "Warehouse ID" },
+    { "name": "movementType", "type": "text", "label": "Movement Type" },
+    { "name": "totalReceivedQuantity", "type": "number", "label": "Total Received Quantity" }
+  ],
+  "samples": {
+    "id": "e9a3b4c1-4b88-4f6a-a7a1-2e4d8b3e4444",
+    "eventType": "inventory.adjusted",
+    "receivalId": "88888888-8888-8888-8888-888888888888",
+    "receivalNumber": "RCV-2026-0001",
+    "orderNumber": "PO-2026-0001",
+    "warehouseId": "22222222-2222-2222-2222-222222222222",
+    "movementType": "receival",
+    "totalReceivedQuantity": 24
+  }
+}

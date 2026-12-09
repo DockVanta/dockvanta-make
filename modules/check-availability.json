@@ -1,0 +1,58 @@
+{
+  "name": "check-availability",
+  "label": "Check Inventory Availability",
+  "description": "Queries real-time warehouse availability by SKU list (up to 50 SKUs per request).",
+  "type": "action",
+  "connection": "dockvanta-api-key",
+  "parameters": [],
+  "expect": [
+    {
+      "name": "skus",
+      "type": "text",
+      "label": "SKUs",
+      "help": "Comma-separated SKUs (for example: STEAK-RIBEYE-16,BURGER-PATTY-8).",
+      "required": true
+    }
+  ],
+  "communication": {
+    "url": "/api/v1/availability",
+    "method": "GET",
+    "qs": {
+      "skus": "{{joinSkus(parameters.skus)}}"
+    },
+    "response": {
+      "output": "{{body}}"
+    }
+  },
+  "interface": [
+    { "name": "as_of", "type": "date", "label": "As Of" },
+    {
+      "name": "items",
+      "type": "array",
+      "label": "Availability Items",
+      "spec": [
+        { "name": "sku", "type": "text", "label": "SKU" },
+        { "name": "known", "type": "boolean", "label": "Known SKU" },
+        { "name": "available_qty", "type": "number", "label": "Available Quantity" },
+        { "name": "on_hand_qty", "type": "number", "label": "On-Hand Quantity" },
+        { "name": "allocated_qty", "type": "number", "label": "Allocated Quantity" },
+        { "name": "uom", "type": "text", "label": "UOM" },
+        { "name": "short_dated", "type": "boolean", "label": "Short Dated" }
+      ]
+    }
+  ],
+  "samples": {
+    "as_of": "2026-12-08T15:00:00Z",
+    "items": [
+      {
+        "sku": "STEAK-RIBEYE-16",
+        "known": true,
+        "available_qty": 42,
+        "on_hand_qty": 50,
+        "allocated_qty": 8,
+        "uom": "EA",
+        "short_dated": false
+      }
+    ]
+  }
+}

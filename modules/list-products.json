@@ -1,0 +1,68 @@
+{
+  "name": "list-products",
+  "label": "List Products",
+  "description": "Lists catalog products in DockVanta with optional SKU/name search, status filter, and pagination.",
+  "type": "search",
+  "connection": "dockvanta-api-key",
+  "parameters": [],
+  "expect": [
+    { "name": "search", "type": "text", "label": "Search Query", "required": false },
+    {
+      "name": "status",
+      "type": "select",
+      "label": "Status",
+      "required": false,
+      "options": [
+        { "label": "Active", "value": "active" },
+        { "label": "Inactive", "value": "inactive" },
+        { "label": "Archived", "value": "archived" }
+      ]
+    },
+    { "name": "limit", "type": "uinteger", "label": "Limit (1-200)", "default": 50, "required": false }
+  ],
+  "communication": {
+    "url": "/api/v1/products",
+    "method": "GET",
+    "qs": {
+      "search": "{{parameters.search}}",
+      "status": "{{parameters.status}}",
+      "limit": "{{ifempty(parameters.limit, 50)}}",
+      "page": "{{pagination.page}}"
+    },
+    "pagination": {
+      "qs": {
+        "page": "{{pagination.page}}"
+      },
+      "condition": "{{length(body) >= ifempty(parameters.limit, 50)}}"
+    },
+    "response": {
+      "iterate": "{{body}}",
+      "output": "{{item}}",
+      "limit": "{{parameters.limit}}"
+    }
+  },
+  "interface": [
+    { "name": "id", "type": "text", "label": "Product ID" },
+    { "name": "sku", "type": "text", "label": "SKU" },
+    { "name": "name", "type": "text", "label": "Name" },
+    { "name": "productType", "type": "text", "label": "Product Type" },
+    { "name": "isNonStock", "type": "boolean", "label": "Non-Stock" },
+    { "name": "status", "type": "text", "label": "Status" },
+    { "name": "nominalWeightLb", "type": "number", "label": "Nominal Weight (lb)" },
+    { "name": "basePriceUsd", "type": "number", "label": "Base Price (USD)" },
+    { "name": "gtinUpc", "type": "text", "label": "GTIN / UPC" },
+    { "name": "updatedAt", "type": "date", "label": "Updated At" }
+  ],
+  "samples": {
+    "id": "aaaaaaaa-1111-2222-3333-bbbbbbbbbbbb",
+    "sku": "STEAK-RIBEYE-16",
+    "name": "Ribeye Steak 16oz",
+    "productType": "finished_good",
+    "isNonStock": false,
+    "status": "active",
+    "nominalWeightLb": 1.0,
+    "basePriceUsd": 34.95,
+    "gtinUpc": "012345678905",
+    "updatedAt": "2026-12-08T10:00:00Z"
+  }
+}
